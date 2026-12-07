@@ -1,0 +1,52 @@
+<div class="min-h-screen bg-gradient-to-br px-4 py-10 text-white transition-colors duration-700" [class]="backgrounds[store.timer().mode]">
+  <div class="mx-auto flex max-w-5xl flex-col gap-8">
+    <header class="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-widest text-white/70">Versão Angular</p>
+        <h1 class="text-4xl font-bold">Pomodoro 🍅</h1>
+      </div>
+      <app-notification-button />
+    </header>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+      <main class="flex flex-col gap-6 rounded-3xl bg-white/10 p-6 shadow-xl backdrop-blur sm:p-8">
+        <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Tipo de ciclo">
+          @for (mode of modes; track mode) {
+            <button
+              type="button"
+              [attr.aria-pressed]="store.timer().mode === mode"
+              (click)="store.selectMode(mode)"
+              class="rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+              [class]="store.timer().mode === mode ? 'bg-white text-slate-900 shadow' : 'bg-white/10 hover:bg-white/20'"
+            >
+              {{ labels[mode] }}
+            </button>
+          }
+        </div>
+
+        <app-timer-dial [remainingMs]="store.timer().remainingMs" [progress]="store.progress()" [mode]="store.timer().mode" />
+
+        <p class="text-center text-sm text-white/80">{{ cycleHint() }}</p>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" (click)="toggle()" class="min-w-36 rounded-2xl bg-white px-8 py-3 text-lg font-bold text-slate-900 shadow-lg transition hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60">
+            {{ mainLabel() }}
+          </button>
+          <button type="button" (click)="store.reset()" class="rounded-2xl bg-white/15 px-5 py-3 font-semibold hover:bg-white/25 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50">Reiniciar</button>
+          <button type="button" (click)="store.skip()" class="rounded-2xl bg-white/15 px-5 py-3 font-semibold hover:bg-white/25 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50">Pular</button>
+        </div>
+
+        <div aria-live="polite" class="min-h-6 text-center font-medium">
+          @if (store.message(); as message) {
+            <p role="status">{{ message }}</p>
+          }
+        </div>
+      </main>
+
+      <div class="flex flex-col gap-6">
+        <app-history-panel [history]="store.history()" [today]="store.today()" (clear)="store.clearHistory()" />
+        <app-settings-form [settings]="store.settings()" (saveSettings)="store.saveSettings($event)" />
+      </div>
+    </div>
+  </div>
+</div>
